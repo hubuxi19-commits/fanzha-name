@@ -1,1 +1,1 @@
-# fanzha-name
+# fanzha-game

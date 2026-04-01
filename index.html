@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>反诈卫士闯关 · 全民反诈互动游戏</title>
+    <!-- 微信分享优化 -->
+    <meta property="og:title" content="反诈卫士挑战赛">
+    <meta property="og:description" content="四大关卡 + 终极模拟，测测你的反诈段位！闯关成功生成荣誉证书，一起守护钱包。">
+    <meta property="og:image" content="https://via.placeholder.com/300x300?text=反诈卫士">
+    <meta property="og:type" content="website">
+    <meta name="description" content="沉浸式反诈闯关H5，体验骗局→止付→报警，生成专属证书可分享朋友圈。">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(145deg, #eef2f7 0%, #d9e2ec 100%);
+            font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, 'Roboto', sans-serif;
+            padding: 20px 16px 40px;
+            min-height: 100vh;
+        }
+        .game-container {
+            max-width: 550px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 48px 32px 48px 32px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        .header-progress {
+            background: #1e2f5e;
+            padding: 20px 20px 12px 20px;
+            color: white;
+        }
+        .title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .title i {
+            background: #ffb347;
+            padding: 8px;
+            border-radius: 30px;
+            color: #1e2f5e;
+        }
+        .sub {
+            font-size: 0.8rem;
+            opacity: 0.8;
+            margin-top: 8px;
+        }
+        .steps {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 18px;
+            background: rgba(255,255,255,0.12);
+            border-radius: 60px;
+            padding: 6px 12px;
+        }
+        .step-item {
+            font-size: 0.7rem;
+            text-align: center;
+            flex: 1;
+            font-weight: 600;
+            opacity: 0.5;
+            transition: 0.2s;
+        }
+        .step-item.active {
+            opacity: 1;
+            color: #ffcd7e;
+        }
+        .step-item.completed {
+            opacity: 1;
+            color: #a3e0b0;
+        }
+        .panel {
+            padding: 24px 20px 28px;
+            display: none;
+            animation: fade 0.25s ease;
+        }
+        .panel.active-panel {
+            display: block;
+        }
+        @keyframes fade {
+            from { opacity: 0; transform: translateY(8px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        .level-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #1e2f5e;
+            border-left: 6px solid #ff914d;
+            padding-left: 14px;
+        }
+        .level-desc {
+            color: #4a627a;
+            margin-bottom: 24px;
+            font-size: 0.85rem;
+        }
+        .quiz-card {
+            background: #f8faff;
+            border-radius: 32px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.03);
+            border: 1px solid #e9eef3;
+        }
+        .question-text {
+            font-weight: 700;
+            margin-bottom: 16px;
+            font-size: 1.1rem;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .opt-btn {
+            background: white;
+            border: 1.5px solid #cfdfed;
+            border-radius: 60px;
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .opt-btn:hover, .opt-btn:active {
+            background: #eef2fc;
+            border-color: #ff914d;
+        }
+        .correct-feedback {
+            color: #2b7e3a;
+            background: #e0f3e5;
+            border-radius: 24px;
+            padding: 10px 16px;
+            margin-top: 10px;
+            font-size: 0.85rem;
+        }
+        .wrong-feedback {
+            color: #b13e3e;
+            background: #ffe8e8;
+            border-radius: 24px;
+            padding: 10px 16px;
+            margin-top: 10px;
+        }
+        .timer-area {
+            background: #1e2f5e;
+            color: white;
+            border-radius: 40px;
+            padding: 8px 16px;
+            text-align: center;
+            margin-bottom: 18px;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        .next-btn, .restart-btn, .cert-btn {
+            background: #ff914d;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            color: white;
+            margin-top: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        .next-btn:active, .restart-btn:active {
+            transform: scale(0.97);
+        }
+        .disabled-btn {
+            background: #bdc4cf;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+        .scenario-step {
+            background: #fff4e6;
+            border-radius: 28px;
+            padding: 16px;
+            margin-bottom: 20px;
+            border-left: 5px solid #ff914d;
+        }
+        .cert-area {
+            text-align: center;
+            margin-top: 12px;
+        }
+        canvas {
+            max-width: 100%;
+            border-radius: 28px;
+            box-shadow: 0 12px 20px rgba(0,0,0,0.1);
+            margin-top: 12px;
+        }
+        .share-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 15px;
+        }
+        .small-btn {
+            background: #eef2fa;
+            border: none;
+            padding: 10px;
+            border-radius: 40px;
+            flex: 1;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #6c86a3;
+            margin-top: 20px;
+        }
+        i.fa, i.far, i.fas {
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="gameApp">
+    <div class="header-progress">
+        <div class="title">
+            <i class="fas fa-shield-alt"></i> 反诈闯关
+        </div>
+        <div class="sub">互动体验 · 识破骗局 · 全民守卫</div>
+        <div class="steps" id="stepIndicator">
+            <div class="step-item" data-step="0">1.看图识骗</div>
+            <div class="step-item" data-step="1">2.极速快答</div>
+            <div class="step-item" data-step="2">3.情景选择</div>
+            <div class="step-item" data-step="3">4.终极模拟</div>
+        </div>
+    </div>
+
+    <!-- 关卡0: 看图识骗 -->
+    <div class="panel" id="panel0">
+        <div class="level-title"><i class="fas fa-image"></i> 看图识骗</div>
+        <div class="level-desc">判断以下场景是否为诈骗套路</div>
+        <div id="quizArea0"></div>
+        <button class="next-btn" id="next0" disabled>完成本关 →</button>
+    </div>
+
+    <!-- 关卡1: 反诈快答 -->
+    <div class="panel" id="panel1">
+        <div class="level-title"><i class="fas fa-bolt"></i> 反诈快答 · 10秒极限</div>
+        <div class="level-desc">倒计时内选出正确答案，超时即失败！</div>
+        <div class="timer-area" id="timerDisplay">⏱️ 剩余 10.0 秒</div>
+        <div id="fastQuizArea"></div>
+        <button class="next-btn" id="next1" disabled>下一关 →</button>
+    </div>
+
+    <!-- 关卡2: 情景选择 -->
+    <div class="panel" id="panel2">
+        <div class="level-title"><i class="fas fa-comment-dots"></i> 情景选择</div>
+        <div class="level-desc">遇到诈骗时，你的选择至关重要</div>
+        <div id="scenarioArea"></div>
+        <button class="next-btn" id="next2" disabled>下一关 →</button>
+    </div>
+
+    <!-- 关卡3: 终极模拟 -->
+    <div class="panel" id="panel3">
+        <div class="level-title"><i class="fas fa-gamepad"></i> 终极模拟 · 互动选择游戏</div>
+        <div class="level-desc">沉浸体验被骗经过，学习止付与报警流程</div>
+        <div id="simulationGame"></div>
+        <button class="next-btn" id="next3" disabled>完成模拟，领取证书 →</button>
+    </div>
+
+    <!-- 证书区域 -->
+    <div id="certificatePanel" style="display: none; padding: 20px;">
+        <div class="level-title"><i class="fas fa-certificate"></i> 反诈卫士证书</div>
+        <div class="cert-area" id="certContainer"></div>
+        <div class="share-buttons">
+            <button class="small-btn" id="saveCertBtn"><i class="fas fa-download"></i> 保存证书</button>
+            <button class="small-btn" id="shareCertBtn"><i class="fas fa-share-alt"></i> 分享朋友圈</button>
+        </div>
+        <button class="restart-btn" id="restartGameBtn"><i class="fas fa-redo-alt"></i> 重新闯关</button>
+    </div>
+</div>
+<footer>⚠️ 反诈互动体验 · 学习防骗知识 人人都是反诈卫士</footer>
+
+<script>
+    // 游戏状态
+    let currentLevel = 0;
+    let levelCompleted = [false, false, false, false];
+    
+    // 关卡0 题目
+    const pictureQuestions = [
+        { text: "📱 场景1：收到“某宝客服”来电，称你购买的商品质量问题要退款，需点击链接填写银行卡和验证码。", isScam: true, explanation: "典型冒充客服诈骗！退款应通过官方平台，勿点不明链接。" },
+        { text: "💰 场景2：微信群看到“抖音点赞刷单，日入300元，需要先垫付500元押金”。", isScam: true, explanation: "刷单本身就是违法行为，任何垫资刷单都是诈骗。" },
+        { text: "🏦 场景3：贷款广告称“无抵押秒放款，但需先交2000元保证金解冻账户”。", isScam: true, explanation: "正规贷款不会提前收费，虚假贷款诈骗。" },
+        { text: "✅ 场景4：银行官方短信提醒你信用卡积分兑换，并附上官网地址(icbc.com.cn)。", isScam: false, explanation: "这是真实银行短信，但要注意核实网址，切勿轻信陌生链接。" }
+    ];
+    let pictureAnswers = new Array(pictureQuestions.length).fill(null);
+    
+    // 关卡1 快答
+    const quickQuestion = {
+        text: "接到自称“公安局民警”电话，说你涉嫌洗钱，要你将资金转入“安全账户”配合调查，你应该？",
+        options: ["立即转账自证清白", "挂断并拨打110报警或反诈专线96110", "按对方指示下载会议软件共享屏幕"],
+        correct: 1
+    };
+    let timerInterval = null;
+    let timeLeft = 10;
+    let fastAnswered = false;
+    
+    // 关卡2 情景
+    const scenario = {
+        text: "你在交友软件认识一位“高富帅”，聊得很投机，对方推荐你一个“稳赚不赔”的博彩平台，并称有内部数据，让你小额试投并且真的盈利了。接下来他让你加大投入，你会？",
+        options: ["跟着他投资，抓住暴富机会", "提现本金不再玩，但继续相信", "这是杀猪盘诈骗，立刻拉黑并举报"],
+        correct: 2
+    };
+    
+    // 关卡3 模拟
+    const simulationSteps = [
+        { desc: "📢 第一步：骗子通过微信群发布“刷单兼职”，前几单给你小额返利，接着让你做大额任务，需要先垫付5000元。你会？", options: ["A. 试试看，反正之前返利了，转账5000", "B. 刷单违法且诈骗，立即退出并举报"], correct: 0 },
+        { desc: "💸 你转账5000元后，对方说你操作失误，需要再转2万元才能解冻提现。此时你意识到可能被骗，最佳做法是？", options: ["A. 继续转账2万，期望拿回本金", "B. 立刻停止转账，马上拨打银行客服冻结银行卡，并报警"], correct: 1 },
+        { desc: "🚔 你选择了报警，民警要求你提供关键证据做笔录。以下哪项是最有效的报警材料？", options: ["A. 对方微信号和聊天记录", "B. 完整的转账记录、对方账户信息及聊天截图", "C. 只记得对方昵称"], correct: 1 },
+        { desc: "📝 笔录完成，警方成功止付部分资金。反诈中心提醒你今后如何避免受骗？", options: ["A. 下载国家反诈中心APP并开启预警", "B. 不再轻信任何陌生人", "C. 以上都是"], correct: 2 }
+    ];
+    let simCurrentStep = 0;
+    let simCompleted = false;
+    
+    const panels = [document.getElementById("panel0"), document.getElementById("panel1"), document.getElementById("panel2"), document.getElementById("panel3")];
+    const stepItems = document.querySelectorAll(".step-item");
+    const certPanel = document.getElementById("certificatePanel");
+    
+    function updateStepUI() {
+        stepItems.forEach((item, idx) => {
+            item.classList.remove("active", "completed");
+            if (idx === currentLevel) item.classList.add("active");
+            if (levelCompleted[idx]) item.classList.add("completed");
+        });
+        panels.forEach((panel, idx) => {
+            if (idx === currentLevel && !levelCompleted[idx] && certPanel.style.display === "none") {
+                panel.classList.add("active-panel");
+            } else {
+                panel.classList.remove("active-panel");
+            }
+        });
+        if (levelCompleted[3] && certPanel.style.display !== "block") showCertificate();
+    }
+    
+    function renderLevel0() {
+        const container = document.getElementById("quizArea0");
+        container.innerHTML = "";
+        pictureQuestions.forEach((q, idx) => {
+            const card = document.createElement("div");
+            card.className = "quiz-card";
+            card.innerHTML = `
+                <div class="question-text">${q.text}</div>
+                <div class="options">
+                    <div class="opt-btn" data-idx="${idx}" data-choice="true"><i class="fas fa-exclamation-triangle"></i> 诈骗套路</div>
+                    <div class="opt-btn" data-idx="${idx}" data-choice="false"><i class="fas fa-check-circle"></i> 正常/安全</div>
+                </div>
+                <div class="feedback-${idx}"></div>
+            `;
+            container.appendChild(card);
+        });
+        document.querySelectorAll("#quizArea0 .opt-btn").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                const idx = parseInt(btn.dataset.idx);
+                const choice = btn.dataset.choice === "true";
+                pictureAnswers[idx] = choice;
+                const isCorrect = (choice === pictureQuestions[idx].isScam);
+                const feedbackDiv = document.querySelector(`.feedback-${idx}`);
+                feedbackDiv.innerHTML = isCorrect ? `<div class="correct-feedback"><i class="fas fa-thumbs-up"></i> 正确！${pictureQuestions[idx].explanation}</div>` : `<div class="wrong-feedback"><i class="fas fa-times-circle"></i> 错误！${pictureQuestions[idx].explanation}</div>`;
+                const allDone = pictureAnswers.every((val, i) => val !== null && val === pictureQuestions[i].isScam);
+                document.getElementById("next0").disabled = !allDone;
+            });
+        });
+    }
+    
+    function renderLevel1() {
+        const container = document.getElementById("fastQuizArea");
+        container.innerHTML = `<div class="quiz-card"><div class="question-text">⚡ ${quickQuestion.text}</div><div class="options" id="fastOptions"></div><div id="fastFeedback"></div></div>`;
+        const optsDiv = document.getElementById("fastOptions");
+        quickQuestion.options.forEach((opt, idx) => {
+            const optBtn = document.createElement("div");
+            optBtn.className = "opt-btn";
+            optBtn.innerHTML = `<i class="fas fa-comment"></i> ${opt}`;
+            optBtn.addEventListener("click", () => handleFastAnswer(idx));
+            optsDiv.appendChild(optBtn);
+        });
+        if (timerInterval) clearInterval(timerInterval);
+        timeLeft = 10;
+        fastAnswered = false;
+        updateTimerDisplay();
+        timerInterval = setInterval(() => {
+            if (fastAnswered || levelCompleted[1]) return;
+            if (timeLeft <= 0.1) {
+                clearInterval(timerInterval);
+                document.getElementById("fastFeedback").innerHTML = `<div class="wrong-feedback">⏰ 超时未答！挑战失败，请点击重试按钮重新挑战。</div>`;
+                document.getElementById("next1").disabled = true;
+                const retryBtn = document.createElement("button");
+                retryBtn.innerText = "重新挑战";
+                retryBtn.className = "restart-btn";
+                retryBtn.style.marginTop = "10px";
+                retryBtn.onclick = () => renderLevel1();
+                if (!document.getElementById("dynamicRetry")) {
+                    retryBtn.id = "dynamicRetry";
+                    document.getElementById("fastQuizArea").appendChild(retryBtn);
+                }
+                fastAnswered = true;
+            } else {
+                timeLeft -= 0.1;
+                updateTimerDisplay();
+            }
+        }, 100);
+    }
+    function updateTimerDisplay() {
+        document.getElementById("timerDisplay").innerHTML = `⏱️ 剩余 ${timeLeft.toFixed(1)} 秒`;
+    }
+    function handleFastAnswer(selected) {
+        if (fastAnswered) return;
+        fastAnswered = true;
+        clearInterval(timerInterval);
+        const isCorrect = (selected === quickQuestion.correct);
+        const feedbackDiv = document.getElementById("fastFeedback");
+        if (isCorrect) {
+            feedbackDiv.innerHTML = `<div class="correct-feedback">✅ 答对了！你非常警觉！过关！</div>`;
+            levelCompleted[1] = true;
+            document.getElementById("next1").disabled = false;
+        } else {
+            feedbackDiv.innerHTML = `<div class="wrong-feedback">❌ 错误！正确答案是：${quickQuestion.options[quickQuestion.correct]}。请重新挑战。</div>`;
+            document.getElementById("next1").disabled = true;
+            const retryBtn = document.createElement("button");
+            retryBtn.innerText = "重新挑战";
+            retryBtn.className = "restart-btn";
+            retryBtn.style.marginTop = "10px";
+            retryBtn.onclick = () => renderLevel1();
+            if (!document.getElementById("dynamicRetry")) {
+                retryBtn.id = "dynamicRetry";
+                document.getElementById("fastQuizArea").appendChild(retryBtn);
+            }
+        }
+    }
+    
+    function renderLevel2() {
+        const container = document.getElementById("scenarioArea");
+        container.innerHTML = `<div class="quiz-card"><div class="question-text">${scenario.text}</div><div class="options" id="scenarioOptions"></div><div id="scenarioFeedback"></div></div>`;
+        const optsDiv = document.getElementById("scenarioOptions");
+        scenario.options.forEach((opt, idx) => {
+            const btn = document.createElement("div");
+            btn.className = "opt-btn";
+            btn.innerHTML = `<i class="fas fa-shield"></i> ${opt}`;
+            btn.addEventListener("click", () => {
+                const correct = (idx === scenario.correct);
+                const fb = document.getElementById("scenarioFeedback");
+                if (correct) {
+                    fb.innerHTML = `<div class="correct-feedback">🎉 正确！这是典型的杀猪盘骗局，及时报警止损是明智之举。</div>`;
+                    levelCompleted[2] = true;
+                    document.getElementById("next2").disabled = false;
+                } else {
+                    fb.innerHTML = `<div class="wrong-feedback">⚠️ 选择错误！对方利用感情诱导投资是诈骗。正确做法是立刻拉黑并报警。</div>`;
+                    document.getElementById("next2").disabled = true;
+                }
+            });
+            optsDiv.appendChild(btn);
+        });
+    }
+    
+    function renderSimulation() {
+        if (simCompleted) { document.getElementById("next3").disabled = false; return; }
+        const container = document.getElementById("simulationGame");
+        if (simCurrentStep >= simulationSteps.length) {
+            simCompleted = true;
+            levelCompleted[3] = true;
+            document.getElementById("next3").disabled = false;
+            container.innerHTML = `<div class="correct-feedback"><i class="fas fa-flag-checkered"></i> 恭喜！你已完成被骗→止付→报警完整流程！反诈能力大提升！</div>`;
+            return;
+        }
+        const step = simulationSteps[simCurrentStep];
+        let html = `<div class="scenario-step"><strong>📌 第${simCurrentStep+1}/${simulationSteps.length}步</strong><br>${step.desc}</div><div class="options" id="simOptions"></div>`;
+        container.innerHTML = html;
+        const optsDiv = document.getElementById("simOptions");
+        step.options.forEach((opt, idx) => {
+            const btn = document.createElement("div");
+            btn.className = "opt-btn";
+            btn.innerHTML = `<i class="fas fa-arrow-right"></i> ${opt}`;
+            btn.addEventListener("click", () => handleSimChoice(idx));
+            optsDiv.appendChild(btn);
+        });
+    }
+    function handleSimChoice(choice) {
+        const step = simulationSteps[simCurrentStep];
+        if (simCurrentStep === 0 && choice === 1) {
+            alert("你选择了拒绝刷单，非常正确！但为了完整体验“被骗→止付→报警”整个教育流程，请选择尝试转账，学习被骗后如何正确应对。");
+            return;
+        }
+        if (choice !== step.correct) {
+            alert("❌ 选择错误！这一步若选错可能错失止付良机。请重新尝试正确选择，学习反诈技巧。");
+            return;
+        }
+        simCurrentStep++;
+        renderSimulation();
+        if (simCurrentStep === simulationSteps.length) {
+            levelCompleted[3] = true;
+            document.getElementById("next3").disabled = false;
+        }
+    }
+    
+    async function generateCertificate() {
+        const canvas = document.createElement("canvas");
+        canvas.width = 600;
+        canvas.height = 800;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#fff7ef";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#1e2f5e";
+        ctx.fillRect(0, 0, canvas.width, 40);
+        ctx.fillRect(0, canvas.height-40, canvas.width, 40);
+        ctx.font = "bold 42px 'Segoe UI'";
+        ctx.fillStyle = "#ff914d";
+        ctx.fillText("🏅", 50, 120);
+        ctx.font = "bold 34px system-ui";
+        ctx.fillStyle = "#1e2f5e";
+        ctx.fillText("反诈卫士", 140, 130);
+        ctx.font = "20px system-ui";
+        ctx.fillStyle = "#4a627a";
+        ctx.fillText("全民反诈 · 识破骗局", 140, 180);
+        ctx.font = "26px system-ui";
+        ctx.fillStyle = "#2c3e66";
+        ctx.fillText("荣誉证书", 240, 260);
+        ctx.font = "18px system-ui";
+        ctx.fillStyle = "#555";
+        ctx.fillText("特授予", 270, 330);
+        const userName = "反诈先锋";
+        ctx.font = "bold 28px 'KaiTi'";
+        ctx.fillStyle = "#d45500";
+        ctx.fillText(userName, 260, 390);
+        ctx.font = "18px system-ui";
+        ctx.fillStyle = "#2c3e66";
+        ctx.fillText("在“反诈闯关H5”互动游戏中", 190, 460);
+        ctx.fillText("成功通过四大关卡及终极模拟", 190, 510);
+        ctx.fillText("具备高度反诈意识与应急能力", 190, 560);
+        const date = new Date().toLocaleDateString();
+        ctx.font = "16px system-ui";
+        ctx.fillStyle = "#6c86a3";
+        ctx.fillText(`颁发日期：${date}`, 230, 660);
+        ctx.font = "14px system-ui";
+        ctx.fillStyle = "#aaa";
+        ctx.fillText("反诈中心 · 全民互动计划", 220, 750);
+        return canvas;
+    }
+    async function showCertificate() {
+        panels.forEach(p => p.classList.remove("active-panel"));
+        certPanel.style.display = "block";
+        const container = document.getElementById("certContainer");
+        container.innerHTML = `<div style="text-align:center">✨ 正在生成荣誉证书...</div>`;
+        const canvas = await generateCertificate();
+        container.innerHTML = "";
+        const img = document.createElement("img");
+        img.src = canvas.toDataURL();
+        img.style.width = "100%";
+        img.style.borderRadius = "24px";
+        container.appendChild(img);
+        window.currentCertCanvas = canvas;
+    }
+    
+    document.getElementById("saveCertBtn")?.addEventListener("click", () => {
+        if(window.currentCertCanvas){
+            const link = document.createElement("a");
+            link.download = "反诈卫士证书.png";
+            link.href = window.currentCertCanvas.toDataURL();
+            link.click();
+        } else alert("请稍后重试");
+    });
+    document.getElementById("shareCertBtn")?.addEventListener("click", () => {
+        alert("长按保存证书图片，即可分享到朋友圈📢 让更多人参与反诈！");
+    });
+    document.getElementById("restartGameBtn")?.addEventListener("click", () => location.reload());
+    
+    function bindNextButtons() {
+        document.getElementById("next0").onclick = () => { if(!levelCompleted[0]){ levelCompleted[0]=true; currentLevel=1; updateStepUI(); renderLevel1(); } };
+        document.getElementById("next1").onclick = () => { if(levelCompleted[1]){ currentLevel=2; updateStepUI(); renderLevel2(); } };
+        document.getElementById("next2").onclick = () => { if(levelCompleted[2]){ currentLevel=3; updateStepUI(); simCurrentStep=0; simCompleted=false; renderSimulation(); } };
+        document.getElementById("next3").onclick = () => { if(levelCompleted[3]){ showCertificate(); } };
+    }
+    
+    function init() {
+        renderLevel0();
+        bindNextButtons();
+        updateStepUI();
+    }
+    init();
+</script>
+</body>
+</html>
